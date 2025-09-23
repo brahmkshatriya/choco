@@ -3,6 +3,9 @@ package dev.brahmkshatriya.choco.data.tmdb
 import dev.brahmkshatriya.choco.data.Network
 import dev.brahmkshatriya.choco.data.Network.Companion.toGetRequest
 import dev.brahmkshatriya.choco.data.tmdb.models.Configuration
+import dev.brahmkshatriya.choco.data.tmdb.models.DetailsMovie
+import dev.brahmkshatriya.choco.data.tmdb.models.DetailsTV
+import dev.brahmkshatriya.choco.data.tmdb.models.Images
 import dev.brahmkshatriya.choco.data.tmdb.models.Multi
 import dev.brahmkshatriya.choco.data.tmdb.models.Page
 import kotlinx.coroutines.sync.Mutex
@@ -37,5 +40,21 @@ class TMDB {
         _config!!
     }
 
-    suspend fun trending() = request("/trending/all/day").toJson<Page<Multi>>()
+    suspend fun trendingToday() = request("/trending/all/day").toJson<Page<Multi>>()
+    suspend fun trendingWeek() = request("/trending/all/week").toJson<Page<Multi>>()
+    suspend fun tvPopular() = request("/tv/popular").toJson<Page<Multi>>()
+    suspend fun moviePopular() = request("/movie/popular").toJson<Page<Multi>>()
+    suspend fun tvTopRated() = request("/tv/top_rated").toJson<Page<Multi>>()
+    suspend fun movieTopRated() = request("/movie/top_rated").toJson<Page<Multi>>()
+
+    suspend fun detailsTv(id: Long) =
+        request("/tv/$id?append_to_response=images,episode_groups,recommendations,similar,external_ids,videos").toJson<DetailsTV>()
+
+    suspend fun detailsMovie(id: Long) =
+        request("/movie/$id?append_to_response=images,recommendations,similar,external_ids,videos").toJson<DetailsMovie>()
+
+    suspend fun tvImages(id: Long) = request("/tv/$id/images?language=en").toJson<Images>()
+    suspend fun movieImages(id: Long) = request("/movie/$id/images?language=en").toJson<Images>()
+
+    suspend fun searchMulti(query:String) = request("/search/multi?query=$query&include_adult=true").toJson<Page<Multi>>()
 }

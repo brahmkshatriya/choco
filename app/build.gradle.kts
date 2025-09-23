@@ -10,6 +10,15 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        val optIns = listOf(
+            "ExperimentalMaterial3Api",
+            "ExperimentalMaterial3ExpressiveApi",
+        ).map { "-Xopt-in=$it" }
+        val contextReceivers = "-Xcontext-parameters"
+        freeCompilerArgs.addAll(optIns)
+        freeCompilerArgs.add(contextReceivers)
+    }
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)

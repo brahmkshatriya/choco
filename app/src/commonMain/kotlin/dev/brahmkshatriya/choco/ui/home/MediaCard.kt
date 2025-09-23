@@ -1,23 +1,25 @@
-package dev.brahmkshatriya.choco.ui.media
+package dev.brahmkshatriya.choco.ui.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.carousel.CarouselItemScope
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -33,6 +35,7 @@ import choco.app.generated.resources.ic_monitor
 import choco.app.generated.resources.ic_movie
 import choco.app.generated.resources.ic_person
 import choco.app.generated.resources.ic_question_mark
+import choco.app.generated.resources.ic_star
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.compose.rememberConstraintsSizeResolver
@@ -46,11 +49,17 @@ import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun CarouselItemScope.MediaCard(config: Configuration, media: Multi) {
+fun MediaCard(
+    config: Configuration,
+    media: Multi,
+    modifier: Modifier = Modifier,
+    blurPercent: Float = 1f,
+) {
     val navController = LocalNavigation.current
     Box(
-        Modifier.maskClip(MaterialTheme.shapes.large)
-            .background(colorScheme.surfaceContainer)
+        modifier
+            .alpha(blurPercent)
+            .blur((4 * (1 - blurPercent)).dp)
             .clickable(
                 onClick = {
                     navController.navigate(Navigation.Media(media.mediaType, media.id))
@@ -67,20 +76,9 @@ fun CarouselItemScope.MediaCard(config: Configuration, media: Multi) {
                 .crossfade(true)
                 .build()
         )
-        Image(
-            painter = painter,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .matchParentSize()
-                .blur(24.dp)
-                .alpha(0.4f),
-        )
         Column {
             Box(
-                Modifier.maskClip(MaterialTheme.shapes.large)
-                    .background(colorScheme.surfaceContainerHighest)
-                    .fillMaxWidth()
+                modifier.background(colorScheme.surfaceContainerHighest).fillMaxWidth()
             ) {
                 Image(
                     painter = painter,
@@ -88,34 +86,52 @@ fun CarouselItemScope.MediaCard(config: Configuration, media: Multi) {
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.defaultMinSize(minHeight = 200.dp).then(sizeResolver)
                 )
-                val resource = when (media.mediaType) {
-                    "movie" -> Res.drawable.ic_movie
-                    "tv" -> Res.drawable.ic_monitor
-                    "person" -> Res.drawable.ic_person
-                    else -> Res.drawable.ic_question_mark
-                }
-                Icon(
-                    painter = painterResource(resource),
-                    contentDescription = media.mediaType.replaceFirstChar { it.uppercase() },
-                    modifier = Modifier.width(44.dp)
-                        .padding(6.dp).background(colorScheme.surface, CircleShape)
-                        .padding(8.dp).align(Alignment.BottomEnd)
-                )
             }
-            Column(Modifier.padding(vertical = 8.dp, horizontal = 12.dp)) {
+            Column(
+                Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+            ) {
                 Text(
                     media.finalTitle,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (media.subtitle.isNotEmpty()) Text(
-                    media.subtitle,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.alpha(0.66f)
-                )
+                Row(
+                    Modifier.alpha(0.66f),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val voteVisible = media.voteAverage != null && media.voteAverage > 0
+                    if (voteVisible) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_star),
+                            contentDescription = media.mediaType?.replaceFirstChar { it.uppercase() },
+                            modifier = Modifier.height(16.dp).offset((-2).dp)
+                        )
+                        Text(
+                            "%.1f".format(media.voteAverage),
+                            modifier = Modifier.offset((-4).dp),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    val resource = getIcon(media.mediaType)
+                    Icon(
+                        painter = painterResource(resource),
+                        contentDescription = media.mediaType?.replaceFirstChar { it.uppercase() },
+                        modifier = Modifier.width(16.dp)
+                    )
+                    Text(
+                        media.subtitle,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         }
     }
+}
+
+fun getIcon(type: String?) = when (type) {
+    "movie" -> Res.drawable.ic_movie
+    "tv" -> Res.drawable.ic_monitor
+    "person" -> Res.drawable.ic_person
+    else -> Res.drawable.ic_question_mark
 }

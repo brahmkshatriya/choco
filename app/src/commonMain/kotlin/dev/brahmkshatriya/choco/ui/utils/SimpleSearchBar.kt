@@ -19,11 +19,15 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
@@ -39,7 +43,7 @@ import org.jetbrains.compose.resources.painterResource
 fun SimpleSearchBar(
     modifier: Modifier = Modifier,
     textFieldState: TextFieldState = rememberTextFieldState(),
-    onSearch: (String) -> Unit = {},
+    onSearch: (String) -> Unit,
     content: @Composable (close: () -> Unit) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -54,9 +58,12 @@ fun SimpleSearchBar(
             content()
         }
     }
+
+    var parentWidth by remember { mutableIntStateOf(0) }
     Box(
         modifier
             .fillMaxSize()
+            .onSizeChanged { parentWidth = it.width }
             .semantics { isTraversalGroup = true }
     ) {
         SearchBar(
@@ -107,7 +114,10 @@ fun SimpleSearchBar(
                         }
                     },
                     placeholder = { Text("Search") },
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    modifier = if (!expanded) Modifier else Modifier.padding(horizontal = LocalDensity.current.run {
+                        val diff = parentWidth - 1080.dp.toPx()
+                        ((diff / 2) + 4.dp.toPx()).coerceAtLeast(0f).toDp()
+                    })
                 )
             },
             expanded = expanded,

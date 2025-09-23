@@ -1,4 +1,4 @@
-package dev.brahmkshatriya.choco.ui.media
+package dev.brahmkshatriya.choco.ui.home
 
 import dev.brahmkshatriya.choco.data.tmdb.models.Configuration
 import dev.brahmkshatriya.choco.data.tmdb.models.Multi

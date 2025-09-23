@@ -19,7 +19,7 @@ sealed interface Navigation {
     data object Home : Navigation
 
     @Serializable
-    data class Media(val type: String, val id: Long) : Navigation
+    data class Media(val type: String?, val id: Long) : Navigation
 
     companion object {
         val LocalNavigation = compositionLocalOf {

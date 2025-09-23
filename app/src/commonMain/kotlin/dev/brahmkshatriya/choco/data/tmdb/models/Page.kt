@@ -5,10 +5,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Page<T>(
-    val page: Long,
+    val page: Long? = null,
     val results: List<T>,
     @SerialName("total_pages")
-    val totalPages: Long,
+    val totalPages: Long? = null,
     @SerialName("total_results")
-    val totalResults: Long,
+    val totalResults: Long? = null,
 )

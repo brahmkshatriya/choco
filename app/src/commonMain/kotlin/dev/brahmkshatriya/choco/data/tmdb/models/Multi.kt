@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Multi(
     @SerialName("media_type")
-    val mediaType: String,
+    val mediaType: String? = null,
     val id: Long,
     val adult: Boolean,
 
@@ -61,6 +61,14 @@ data class Multi(
 
     @SerialName("known_for")
     val knownFor: List<Multi>? = null,
+    val character: String? = null,
+
+    @SerialName("credit_id")
+    val creditID: String? = null,
+
+    val order: Long? = null,
+    val department: String? = null,
+    val job: String? = null,
 ) {
     val finalTitle = title ?: name ?: originalTitle ?: originalName ?: "Unknown"
     val subtitle = firstAirDate?.substringBefore("-")
@@ -72,5 +80,12 @@ data class Multi(
             posterPath?.let { get(Configuration.Images.Type.POSTER, size, it) }
                 ?: profilePath?.let { get(Configuration.Images.Type.PROFILE, size, it) }
                 ?: backdropPath?.let { get(Configuration.Images.Type.BACKDROP, size, it) }
+        }
+
+    fun backdrop(configuration: Configuration?, size: Configuration.Images.Size) =
+        configuration?.images?.run {
+            backdropPath?.let { get(Configuration.Images.Type.BACKDROP, size, it) }
+                ?: posterPath?.let { get(Configuration.Images.Type.POSTER, size, it) }
+                ?: profilePath?.let { get(Configuration.Images.Type.PROFILE, size, it) }
         }
 }
